@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  role          String         @default("CUSTOMER")
+  createdAt     DateTime       @default(now())
+  orders        Order[]
+  notifications Notification[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id         Int         @id @default(autoincrement())
+  name       String
+  price      Float
+  stock      Int         @default(0)
+  image      String?
+  calories   Float?
+  protein    Float?
+  carbs      Float?
+  fat        Float?
+  categoryId Int?
+  category   Category?   @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Order {
+  id            Int            @id @default(autoincrement())
+  orderNumber   String?
+  pickupToken   String?
+  paymentMethod String         @default("CASH_ON_DELIVERY")
+  paymentStatus String         @default("PENDING")
+  total         Float
+  status        String         @default("PLACED")
+  notes         String?
+  readiedAt     DateTime?
+  deliveredAt   DateTime?
+  userId        Int
+  user          User           @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  price     Float
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  orderId   Int?
+  order     Order?   @relation(fields: [orderId], references: [id])
+  title     String
+  message   String
+  type      String   @default("ORDER_UPDATE")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
